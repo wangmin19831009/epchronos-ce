@@ -76,11 +76,11 @@ Other rights combinations are not part of v0.1. Free/busy-only visibility uses `
 
 - Calendar: JMAP `Calendar/get|set|changes|query` and CalDAV MKCALENDAR/PROPFIND/PROPPATCH/DELETE. **[native]**
 - CalendarEvent: JSCalendar objects through `CalendarEvent/get|set|changes|query|queryChanges|copy|parse`, or iCalendar through CalDAV PUT/GET/DELETE. **[native]**
-- Supported time semantics: `timeZone` (IANA) and DST transitions (local wall-clock time is preserved across the 2027-03-28 transition) **[native, verified]** (calendar 10). Floating time, all-day events (`showWithoutTime: true`, date-only start) and events crossing midnight: **[native, unverified]** (no black-box test).
+- Supported time semantics: `timeZone` (IANA) and DST transitions (local wall-clock time is preserved across the 2027-03-28 transition) **[native, verified]** (calendar 10). All-day events (`showWithoutTime: true`, date-only start) and events crossing local midnight: **[native, verified]** (manual Test 04, storage and availability). An all-day event's availability interval is placed in the calendar's `timeZone`, or in UTC when the calendar has none. An event crossing midnight is reported as one interval. Other floating-time events: **[native, unverified]**.
 
 ## 6. Recurrence and occurrences
 
-- `recurrenceRule` (RRULE, singular object; section 5a) with `frequency: "weekly"`, `interval: 1|2` (odd/even weeks), `byDay`, `until` (semester end, local date-time in the event's time zone) or `count`. `interval` 1 and 2 with `until` **[native, verified]** (calendar 10); `count` **[native, verified]** (calendar 11, replace r1-r9); `byDay` **[native, unverified]**. 
+- `recurrenceRule` (RRULE, singular object; section 5a) with `frequency: "weekly"`, `interval: 1|2` (odd/even weeks), `byDay`, `until` (semester end, local date-time in the event's time zone) or `count`. `interval` 1 and 2 with `until` **[native, verified]** (calendar 10); `count` **[native, verified]** (calendar 11, replace r1-r9); `byDay` **[native, verified]** (manual Test 01). 
 - Occurrence identity: the `recurrenceId` (LocalDateTime of the original start, in the event's `timeZone`).
 - Modify a single occurrence: `CalendarEvent/set update` with patch `recurrenceOverrides/<recurrenceId>/<property>`. **[native]**
 - Cancel a single occurrence: patch `recurrenceOverrides/<recurrenceId>` to `{"excluded": true}`. **[native]**
@@ -273,7 +273,7 @@ Final acceptance build: source commit `afd0b068b` (F1c plus the P0R security cor
 | DPoP (2) | CE-change | accepted after fixes | d1-d8 | `iat` window, restart rule, per-key cap, WebSocket/EventSource proofs (unit tests) |
 | Tenant binding and isolation (3) | CE-change | accepted after fixes | tenant security t1-t4, t6, t7; auth; directory unit test `tenant_identity`; binding vs first login p2a, p2b, p2c (20 concurrent iterations, 0 violations) | opaque-token binding (unit test only); account-creation path inventory |
 | Authorisation-change revocation (3, 14) | CE-change | accepted after fixes | first-party downgrade p3 (downgraded client refused and its socket denied; a retained first-party client works after revalidation) | ACL-reduction cutoff and revoke→restore (unit test and review; push to a grantee for a shared account is not observable black-box) |
-| Recurrence, expansion (5, 6) | native | n/a | calendar 10, 11; batch 13 | floating, all-day, midnight-crossing, `byDay`, expansion limits, per-series index limit |
+| Recurrence, expansion (5, 6) | native | n/a | calendar 10, 11; batch 13 | floating time (other than all-day), expansion limits, per-series index limit; all-day, midnight-crossing (manual Test 04) and `byDay` (manual Test 01) are verified on the manual test environment |
 | Commit-time `ifInState`, `allOrNothing` (9) | CE-change | accepted | batch 14-14d, 14e (aborted-clean 3, partial 0); replace r1-r9 | allOrNothing commit-time assertion path; RocksDB-only and split-batch refusals; initialisation exception |
 | Duplicate `uid` (10) | native | n/a | batch 12, 14 | exact JMAP error type; CalDAV `no-uid-conflict` |
 | Local scheduling, no outbound email (13, 14) | CE-change | accepted after fixes | scheduling s1-s6, s3b | auto-response enqueue failure |
