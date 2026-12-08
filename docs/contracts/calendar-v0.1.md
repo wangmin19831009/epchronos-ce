@@ -70,7 +70,7 @@ Mapped onto native JMAP calendar rights (`shareWith` → `CalendarRights`) **[na
 | Read  | `mayReadFreeBusy`, `mayReadItems` |
 | Write | Read + `mayWriteAll`, `mayWriteOwn`, `mayUpdatePrivate`, `mayRSVP` |
 
-Other rights combinations are not part of v0.1. Free/busy-only visibility uses `mayReadFreeBusy`.
+Other rights combinations are not part of v0.1. Free/busy-only visibility uses `mayReadFreeBusy`. Busy-time availability is separate from event-detail access. The native operator setting `shareFreeBusy` (registry `Calendar`, default `true`) lets accounts in the same tenant see an account's busy periods through `Principal/getAvailability` without any calendar grant, with no event details. It never crosses the tenant boundary (section 3). Event details require `mayReadItems`. **[native, verified]** (manual Test 02)
 
 ## 5. Calendar and CalendarEvent
 
@@ -160,7 +160,7 @@ A CE extension, narrowly scoped to `CalendarEvent/set` (not a general atomic-bat
   - A plural `recurrenceRules` array is **accepted without error but stored as an opaque property**. No RRULE is indexed and the event does not recur (M1-DIAG).
   - Producers MUST emit `recurrenceRule`.
 - **Adding an occurrence override to an event with no `recurrenceOverrides` requires setting the whole `recurrenceOverrides` object.** A JSON-pointer patch to `recurrenceOverrides/<rid>` returns `invalidPatch` when the parent does not exist (RFC 8620 §5.3).
-  - Unverified inference: a pointer patch is valid once the object exists.
+  - Once the object exists, a pointer patch `recurrenceOverrides/<rid>` is valid and preserves the other entries. **[native, verified]** (manual Test 01: an exclusion patched into an existing move override kept both.)
   - When a Replace unit excludes an occurrence of an event that has no overrides, it must set the full object, carrying any existing entries.
   - Every Replace operation must preserve all unrelated existing overrides, and every exclusion already committed. This includes exclusions made by earlier Replace units on the same series.
 
